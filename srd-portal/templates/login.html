@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}GM login{% endblock %}
+{% block body %}
+<h1>GM login</h1>
+<p class="sub">ใช้ ID และรหัสผ่านของบัญชีเกมที่เป็น Admin (group 99)</p>
+
+<section class="form">
+  {% if error %}<div class="msg err">{{ error }}</div>{% endif %}
+  <form method="post" action="/login">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ next }}">
+    <label for="l-userid">ID</label>
+    <input id="l-userid" name="userid" required maxlength="23" autocomplete="username"
+           value="{{ userid or '' }}" autofocus>
+    <label for="l-pass">รหัสผ่าน</label>
+    <input id="l-pass" name="password" type="password" required maxlength="32"
+           autocomplete="current-password">
+    <button type="submit">เข้าสู่ระบบ</button>
+  </form>
+  <p class="hint">เข้าสู่ระบบอยู่ได้ 8 ชั่วโมง เปลี่ยนรหัสผ่านหรือถูกปลด GM จะหลุดทันที</p>
+</section>
+{% endblock %}

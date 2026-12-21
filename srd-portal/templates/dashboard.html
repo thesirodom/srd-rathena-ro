@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block head %}<meta http-equiv="refresh" content="30">{% endblock %}
+{% block title %}ภาพรวม{% endblock %}
+{% block body %}
+<h1>ภาพรวม</h1>
+<p class="sub">อัปเดตเมื่อ {{ updated }} · รีเฟรชเองทุก 30 วินาที</p>
+
+<div class="grid">
+  <div class="card stat">
+    <div class="k">ออนไลน์ตอนนี้</div>
+    <div class="v">{{ online|length }}</div>
+    <div class="note">ตัวละคร</div>
+  </div>
+  <div class="card stat">
+    <div class="k">ID ทั้งหมด</div>
+    <div class="v">{{ accounts|length }}</div>
+    <div class="note">เป็น GM {{ gm_count }} ID</div>
+  </div>
+  <div class="card stat">
+    <div class="k">ตัวละครทั้งหมด</div>
+    <div class="v">{{ total_chars }}</div>
+    <div class="note">ทุก ID รวมกัน</div>
+  </div>
+  <div class="card stat">
+    <div class="k">เซิร์ฟเวอร์</div>
+    {% set down = services|rejectattr('up')|list %}
+    <div class="v">{{ 'ปกติ' if not down else 'มีปัญหา' }}</div>
+    <div class="note">
+      {% for s in services %}<span class="dot {{ 'up' if s.up }}"></span>{{ s.label }}&nbsp; {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="two">
+  <section>
+    <h2>ID ทั้งหมด</h2>
+    <div class="scroll">
+    <table>
+      <tr><th>ID</th><th>สิทธิ์</th><th class="num">ตัวละคร</th><th>สถานะ</th><th>login ล่าสุด</th></tr>
+      {% for a in accounts %}
+      <tr>
+        <td><b>{{ a.userid }}</b>{% if a.online %} <span class="badge on">ออนไลน์</span>{% endif %}</td>
+        <td>{% if a.group.is_gm %}<span class="badge gm">GM · {{ a.group.name }}</span>{% else %}<span class="badge">{{ a.group.name }}</span>{% endif %}</td>
+        <td class="num">{{ a.chars }}</td>
+        <td>{% if a.status == 'ปกติ' %}<span class="muted">ปกติ</span>{% else %}<span class="badge bad">{{ a.status }}</span>{% endif %}</td>
+        <td class="muted nowrap">{{ a.lastlogin.strftime('%d/%m %H:%M') if a.lastlogin else 'ยังไม่เคย' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="empty">ยังไม่มี ID</td></tr>
+      {% endfor %}
+    </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>ใครออนไลน์อยู่</h2>
+    <div class="scroll">
+    <table>
+      <tr><th>ตัวละคร</th><th>ID</th><th>อาชีพ</th><th class="num">Lv</th><th>แมพ</th></tr>
+      {% for c in online %}
+      <tr>
+        <td><b>{{ c.name }}</b></td>
+        <td class="muted">{{ c.userid }}</td>
+        <td>{{ c.job }}</td>
+        <td class="num">{{ c.base_level }}/{{ c.job_level }}</td>
+        <td><code>{{ c.last_map }}</code></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="empty">ไม่มีใครออนไลน์</td></tr>
+      {% endfor %}
+    </table>
+    </div>
+    <p class="hint">แมพเป็นค่าที่เซิร์ฟเวอร์บันทึกล่าสุด อาจช้ากว่าตำแหน่งจริงในเกมเล็กน้อย</p>
+  </section>
+</div>
+
+<section>
+  <h2>เครื่อง rpi01</h2>
+  <div class="grid" style="margin-bottom:0">
+    <div class="stat"><div class="k">RAM</div><div>{{ host.mem or '-' }}</div>
+      {% if host.mem_pct is defined %}<div class="meter"><i style="width:{{ host.mem_pct }}%"></i></div>{% endif %}</div>
+    <div class="stat"><div class="k">ดิสก์ (microSD)</div><div>{{ host.disk or '-' }}</div>
+      {% if host.disk_pct is defined %}<div class="meter"><i style="width:{{ host.disk_pct }}%"></i></div>{% endif %}</div>
+    <div class="stat"><div class="k">CPU load (1/5/15 นาที)</div><div>{{ host.load or '-' }}</div></div>
+    <div class="stat"><div class="k">อุณหภูมิ CPU</div><div>{{ host.temp or '-' }}</div></div>
+    <div class="stat"><div class="k">เปิดเครื่องมาแล้ว</div><div>{{ host.uptime or '-' }}</div></div>
+  </div>
+</section>
+{% endblock %}

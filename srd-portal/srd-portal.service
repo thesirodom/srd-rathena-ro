@@ -1,0 +1,18 @@
+[Unit]
+Description=HomeRO account portal
+After=network-online.target mariadb.service
+Wants=network-online.target
+
+[Service]
+User=__USER__
+WorkingDirectory=__HOME__/rathena/srd-portal
+# Holds DB_PASS only (written by deploy.sh, mode 600).
+EnvironmentFile=__HOME__/.srd-portal.env
+Environment=SERVER_NAME=HomeRO
+# Only nginx talks to it; nginx passes the real client IP in X-Forwarded-For.
+ExecStart=__HOME__/rathena/srd-portal/.venv/bin/waitress-serve --listen=127.0.0.1:8080 --trusted-proxy=127.0.0.1 --trusted-proxy-headers=x-forwarded-for --clear-untrusted-proxy-headers app:app
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}ตัวละคร{% endblock %}
+{% block body %}
+<h1>ตัวละคร</h1>
+<p class="sub">{{ chars|length }} ตัว · เรียงจากคนที่ออนไลน์ แล้วตาม Base Level</p>
+
+<section>
+  <div class="scroll">
+  <table>
+    <tr>
+      <th>ตัวละคร</th><th>ID</th><th>อาชีพ</th><th class="num">Base</th><th class="num">Job</th>
+      <th class="num">Zeny</th><th>แมพล่าสุด</th>
+    </tr>
+    {% for c in chars %}
+    <tr>
+      <td><b>{{ c.name }}</b>{% if c.online %} <span class="badge on">ออนไลน์</span>{% endif %}</td>
+      <td class="muted">{{ c.userid }}</td>
+      <td>{{ c.job }}</td>
+      <td class="num">{{ c.base_level }}</td>
+      <td class="num">{{ c.job_level }}</td>
+      <td class="num">{{ '{:,}'.format(c.zeny) }}</td>
+      <td><code>{{ c.last_map }}</code> <span class="muted">{{ c.last_x }},{{ c.last_y }}</span></td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7" class="empty">ยังไม่มีตัวละคร</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+  <p class="hint">แมพ <code>new_1-1</code> ถึง <code>new_5-1</code> คือลานฝึก Novice ที่มีหลายสำเนา ตัวละครที่อยู่คนละสำเนาจะมองไม่เห็นกัน</p>
+</section>
+{% endblock %}

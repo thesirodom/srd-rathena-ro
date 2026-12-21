@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}{{ code }}{% endblock %}
+{% block body %}
+<h1>เกิดข้อผิดพลาด ({{ code }})</h1>
+<section class="form"><div class="msg err">{{ message }}</div><a href="/">กลับหน้าแรก</a></section>
+{% endblock %}

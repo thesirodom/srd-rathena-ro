@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{% block head %}{% endblock %}
+<title>{% block title %}{% endblock %} · {{ server_name }}</title>
+<style>
+  :root { --bg:#f6f4ef; --card:#fff; --ink:#22201c; --muted:#6b665d; --line:#e3dfd6;
+          --accent:#2f6f4f; --accent-soft:#e9f3ed; --err:#a8322d; --err-soft:#fbeceb;
+          --gm:#8a5a12; --gm-soft:#f8efdc; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: system-ui, "Sukhumvit Set", "Noto Sans Thai", sans-serif;
+         background:var(--bg); color:var(--ink); line-height:1.5; }
+  header { background:var(--card); border-bottom:1px solid var(--line); }
+  .bar { max-width:1100px; margin:0 auto; padding:0 20px; display:flex; align-items:center;
+         gap:24px; flex-wrap:wrap; }
+  .brand { font-weight:700; font-size:1.1rem; padding:14px 0; }
+  nav { display:flex; gap:4px; flex-wrap:wrap; }
+  nav a { color:var(--muted); text-decoration:none; padding:16px 10px; border-bottom:2px solid transparent;
+          font-size:.93rem; }
+  nav a:hover { color:var(--ink); }
+  nav a.on { color:var(--ink); border-bottom-color:var(--accent); font-weight:600; }
+  nav .sep { width:1px; background:var(--line); margin:12px 6px; }
+  main { max-width:1100px; margin:0 auto; padding:28px 20px 48px; }
+  h1 { margin:0 0 4px; font-size:1.45rem; }
+  h2 { margin:0 0 14px; font-size:1.05rem; }
+  .sub { color:var(--muted); margin:0 0 24px; }
+  section, .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:20px; }
+  section + section { margin-top:20px; }
+  .grid { display:grid; gap:16px; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); margin-bottom:20px; }
+  .two { display:grid; gap:20px; grid-template-columns:repeat(auto-fit, minmax(420px, 1fr)); }
+  .stat .k { color:var(--muted); font-size:.85rem; }
+  .stat .v { font-size:1.7rem; font-weight:700; line-height:1.2; margin-top:2px; }
+  .stat .note { color:var(--muted); font-size:.8rem; }
+  table { width:100%; border-collapse:collapse; font-size:.92rem; }
+  th { text-align:left; color:var(--muted); font-weight:500; font-size:.82rem; padding:6px 10px;
+       border-bottom:1px solid var(--line); white-space:nowrap; }
+  td { padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  tr:last-child td { border-bottom:0; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .scroll { overflow-x:auto; }
+  .muted { color:var(--muted); }
+  .empty { color:var(--muted); padding:8px 0; }
+  .badge { display:inline-block; font-size:.75rem; padding:1px 8px; border-radius:999px;
+           background:#efece5; color:var(--muted); white-space:nowrap; }
+  .badge.gm { background:var(--gm-soft); color:var(--gm); font-weight:600; }
+  .badge.on { background:var(--accent-soft); color:var(--accent); font-weight:600; }
+  .badge.bad { background:var(--err-soft); color:var(--err); font-weight:600; }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px;
+         background:var(--err); vertical-align:1px; }
+  .dot.up { background:#3b9a62; }
+  .meter { height:6px; background:#efece5; border-radius:3px; margin-top:6px; overflow:hidden; }
+  .meter i { display:block; height:100%; background:var(--accent); }
+  code { background:#f1eee7; padding:1px 5px; border-radius:4px; font-size:.88em; }
+  td code, td.nowrap, td.muted.nowrap { white-space:nowrap; }
+  .form { max-width:420px; }
+  label { display:block; font-size:.9rem; margin:12px 0 4px; }
+  input, select { width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:6px;
+                  font:inherit; background:#fff; }
+  input:focus, select:focus { outline:2px solid var(--accent); outline-offset:1px; }
+  .hint { color:var(--muted); font-size:.8rem; margin-top:3px; }
+  button { margin-top:18px; width:100%; padding:10px; border:0; border-radius:6px;
+           background:var(--accent); color:#fff; font:inherit; font-weight:600; cursor:pointer; }
+  button:hover { filter:brightness(1.08); }
+  .msg { padding:10px 12px; border-radius:6px; margin-bottom:12px; font-size:.92rem; }
+  .msg.err { background:var(--err-soft); color:var(--err); }
+  .msg.ok { background:var(--accent-soft); color:var(--accent); }
+  .who { margin-left:auto; display:flex; align-items:center; gap:10px; font-size:.9rem; }
+  .who a { color:var(--muted); text-decoration:none; }
+  form.inline { display:inline; margin:0; }
+  button.link { margin:0; width:auto; padding:0; background:none; color:var(--muted);
+                font-weight:400; text-decoration:underline; }
+  button.secondary { background:var(--err); }
+  .rates input { width:7.5em; padding:6px 8px; text-align:right; font-variant-numeric:tabular-nums; }
+  .rates td { vertical-align:middle; }
+  .rates .dflt { font-size:.78rem; color:var(--muted); white-space:nowrap; }
+  .rates input.set { border-color:var(--gm); background:var(--gm-soft); }
+  .check { display:flex; gap:8px; align-items:flex-start; margin-top:12px; font-size:.9rem; }
+  .check input { width:auto; margin-top:4px; }
+  @media (max-width:520px) { .two { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand">{{ server_name }}</div>
+    <nav>
+      <a href="/" class="{{ 'on' if active == 'dashboard' }}">ภาพรวม</a>
+      <a href="/download" class="{{ 'on' if active == 'download' }}">ดาวน์โหลด</a>
+      <a href="/accounts" class="{{ 'on' if active == 'accounts_page' }}">ID ทั้งหมด</a>
+      <a href="/characters" class="{{ 'on' if active == 'characters_page' }}">ตัวละคร</a>
+      <a href="/server" class="{{ 'on' if active == 'server_page' }}">เซิร์ฟเวอร์</a>
+      <span class="sep"></span>
+      <a href="/register" class="{{ 'on' if active == 'register' }}">สร้าง ID</a>
+      <a href="/password" class="{{ 'on' if active == 'change_password' }}">เปลี่ยนรหัสผ่าน</a>
+      <span class="sep"></span>
+      <a href="/admin/rates" class="{{ 'on' if active in ('rates', 'rates_save', 'restart_map') }}">จัดการ Rate (GM)</a>
+    </nav>
+    <div class="who">
+      {% if admin_user %}
+      <span class="badge gm">GM: {{ admin_user }}</span>
+      <form method="post" action="/logout" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="link">ออกจากระบบ</button>
+      </form>
+      {% else %}
+      <a href="/login" class="{{ 'on' if active == 'login' }}">GM login</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+<main>
+{% block body %}{% endblock %}
+</main>
+</body>
+</html>

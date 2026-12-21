@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}เซิร์ฟเวอร์{% endblock %}
+{% block body %}
+<h1>เซิร์ฟเวอร์</h1>
+<p class="sub">สถานะระบบ ค่าที่ตั้งไว้ และวิธีดูแลระบบเบื้องต้น</p>
+
+<div class="two">
+  <section>
+    <h2>สถานะ service</h2>
+    <table>
+      <tr><th>Service</th><th class="num">Port</th><th>สถานะ</th><th>เริ่มทำงานเมื่อ</th></tr>
+      {% for s in services %}
+      <tr>
+        <td><span class="dot {{ 'up' if s.up }}"></span>{{ s.label }} <span class="muted">({{ s.unit }})</span></td>
+        <td class="num">{{ s.port }}</td>
+        <td>{{ 'ทำงาน' if s.up else s.state }}</td>
+        <td class="muted">{{ s.since or '-' }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </section>
+
+  <section>
+    <h2>การเชื่อมต่อ</h2>
+    <table>
+      <tr><td class="muted">IP เซิร์ฟเวอร์</td><td><code>{{ server_ip }}</code></td></tr>
+      <tr><td class="muted">Login port</td><td><code>6900</code></td></tr>
+      <tr><td class="muted">โหมดเกม</td><td>{{ settings.mode or '-' }}</td></tr>
+      <tr><td class="muted">PACKETVER</td><td><code>{{ settings.packetver or '-' }}</code></td></tr>
+      <tr><td class="muted">exe ที่ใช้คู่กัน</td><td>2020-05-20bRagexe</td></tr>
+      <tr><td class="muted">จุดเกิดตัวละครใหม่</td><td><code>{{ settings.start_point or '-' }}</code></td></tr>
+      <tr><td class="muted">หน้าเว็บนี้</td><td>เข้าได้จากวง LAN 192.168.47.x เท่านั้น</td></tr>
+    </table>
+  </section>
+</div>
+
+<div class="two" style="margin-top:20px">
+  <section>
+    <h2>Rate</h2>
+    <table>
+      <tr><th>รายการ</th><th class="num">ค่า</th><th>ตัวแปร</th></tr>
+      {% for r in settings.rates %}
+      <tr><td>{{ r.label }}</td><td class="num"><b>{{ r.value }}</b></td><td class="muted"><code>{{ r.key }}</code></td></tr>
+      {% endfor %}
+    </table>
+    <p class="hint">GM แก้ rate ได้ที่หน้า <a href="/admin/rates">จัดการ Rate</a> (เขียนลง <code>conf/import/battle_conf.txt</code>)</p>
+  </section>
+
+  <section>
+    <h2>เครื่อง rpi01</h2>
+    <table>
+      <tr><td class="muted">RAM</td><td>{{ host.mem or '-' }}</td></tr>
+      <tr><td class="muted">ดิสก์ (microSD)</td><td>{{ host.disk or '-' }}</td></tr>
+      <tr><td class="muted">CPU load</td><td>{{ host.load or '-' }}</td></tr>
+      <tr><td class="muted">อุณหภูมิ CPU</td><td>{{ host.temp or '-' }}</td></tr>
+      <tr><td class="muted">เปิดเครื่องมาแล้ว</td><td>{{ host.uptime or '-' }}</td></tr>
+    </table>
+  </section>
+</div>
+
+<section style="margin-top:20px">
+  <h2>งานดูแลระบบ</h2>
+  <p class="muted" style="margin-top:-6px">งานอื่นนอกจาก rate ยังไม่มีปุ่มบนเว็บ ให้รันคำสั่งเหล่านี้จาก Mac</p>
+  <table>
+    <tr><th>งาน</th><th>คำสั่ง</th></tr>
+    <tr><td>Restart เซิร์ฟเวอร์เกมทั้งหมด</td><td><code>ssh rpi01 'sudo systemctl restart rathena.target'</code></td></tr>
+    <tr><td>ดู log ของ map-server</td><td><code>ssh rpi01 'journalctl -u rathena-map -f'</code></td></tr>
+    <tr><td>ตั้ง ID เป็น GM (Admin)</td><td><code>ssh rpi01 '. ~/.rathena-secrets; mariadb -uragnarok -p"$DB_PASS" ragnarok -e "UPDATE login SET group_id=99 WHERE userid=&#39;ชื่อID&#39;"'</code></td></tr>
+    <tr><td>ปลด GM กลับเป็นผู้เล่นธรรมดา</td><td>คำสั่งเดียวกัน เปลี่ยน <code>group_id=99</code> เป็น <code>group_id=0</code></td></tr>
+    <tr><td>สำรอง database</td><td><code>ssh rpi01 '. ~/.rathena-secrets; mariadb-dump -uragnarok -p"$DB_PASS" ragnarok | gzip &gt; ~/ragnarok-$(date +%F).sql.gz'</code></td></tr>
+    <tr><td>อัปเดตหน้าเว็บนี้</td><td><code>ssh rpi01 'cd ~/rathena &amp;&amp; git pull &amp;&amp; srd-portal/deploy.sh'</code></td></tr>
+  </table>
+  <p class="hint">เปลี่ยนสิทธิ์ GM แล้วผู้เล่นต้อง logout แล้ว login ใหม่จึงจะมีผล</p>
+</section>
+
+<section>
+  <h2>คำสั่ง GM ที่ใช้บ่อยในเกม</h2>
+  <table>
+    <tr><th>คำสั่ง</th><th>ผล</th></tr>
+    <tr><td><code>@go 0</code></td><td>วาร์ปไป Prontera</td></tr>
+    <tr><td><code>@warp prontera 150 150</code></td><td>วาร์ปไปแมพและพิกัดที่ระบุ</td></tr>
+    <tr><td><code>@recall ชื่อตัวละคร</code></td><td>ดึงตัวละครมาหา GM</td></tr>
+    <tr><td><code>@lvup 10</code> / <code>@joblvup 10</code></td><td>เพิ่ม base level / job level</td></tr>
+    <tr><td><code>@jobchange 7</code></td><td>เปลี่ยนอาชีพ (7 = Knight)</td></tr>
+    <tr><td><code>@item 501 10</code></td><td>สร้างไอเทม (501 = Red Potion)</td></tr>
+    <tr><td><code>@zeny 100000</code></td><td>เพิ่ม zeny</td></tr>
+    <tr><td><code>@kick ชื่อตัวละคร</code></td><td>เตะออกจากเกม</td></tr>
+    <tr><td><code>@who</code> / <code>/where</code></td><td>ดูคนออนไลน์ / ดูแมพที่ตัวเองอยู่</td></tr>
+  </table>
+</section>
+{% endblock %}
