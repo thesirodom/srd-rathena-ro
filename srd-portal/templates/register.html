@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}สร้าง ID{% endblock %}
+{% block body %}
+<h1>สร้าง ID ใหม่</h1>
+<p class="sub">ID ที่สร้างจากหน้านี้เป็นผู้เล่นธรรมดา ใช้เข้าเกมได้ทันที</p>
+
+<section class="form">
+  {% if error %}<div class="msg err">{{ error }}</div>{% endif %}
+  {% if ok %}<div class="msg ok">สร้าง ID <b>{{ ok }}</b> แล้ว เข้าเกมได้เลย</div>{% endif %}
+  <form method="post" action="/register" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="r-userid">ID</label>
+    <input id="r-userid" name="userid" required minlength="4" maxlength="23"
+           pattern="[A-Za-z0-9_]+" value="{{ form.userid if form else '' }}">
+    <div class="hint">4–23 ตัว ใช้ได้เฉพาะ a-z, A-Z, 0-9 และ _</div>
+
+    <label for="r-pass">รหัสผ่าน</label>
+    <input id="r-pass" name="password" type="password" required
+           minlength="{{ pass_min }}" maxlength="{{ pass_max }}">
+    <div class="hint">{{ pass_min }}–{{ pass_max }} ตัวอักษร</div>
+
+    <label for="r-confirm">ยืนยันรหัสผ่าน</label>
+    <input id="r-confirm" name="confirm" type="password" required
+           minlength="{{ pass_min }}" maxlength="{{ pass_max }}">
+
+    <label for="r-sex">เพศของตัวละคร</label>
+    <select id="r-sex" name="sex" required>
+      <option value="" disabled {{ '' if form and form.sex else 'selected' }}>เลือก</option>
+      <option value="M" {{ 'selected' if form and form.sex == 'M' else '' }}>ชาย</option>
+      <option value="F" {{ 'selected' if form and form.sex == 'F' else '' }}>หญิง</option>
+    </select>
+
+    <label for="r-email">อีเมล (ไม่บังคับ)</label>
+    <input id="r-email" name="email" type="email" maxlength="39"
+           value="{{ form.email if form else '' }}">
+    <div class="hint">ใช้ตอนลบตัวละครในเกม ถ้าเว้นว่างจะใช้ a@a.com</div>
+
+    <button type="submit">สร้าง ID</button>
+  </form>
+</section>
+{% endblock %}

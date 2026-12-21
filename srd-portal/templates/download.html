@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}ดาวน์โหลดเกมสำหรับ Windows{% endblock %}
+{% block head %}
+<style>
+  .dl { max-width:920px; margin:auto; overflow-wrap:anywhere; }
+  .dl a { color:#235d43; text-underline-offset:3px; }
+  .dl .hero { position:relative; overflow:hidden; background:#143f35; color:white;
+    padding:clamp(22px,4vw,38px); border-radius:16px; isolation:isolate; }
+  .hero svg { position:absolute; bottom:0; right:0; width:48%; z-index:-1; }
+  .dl .edition { color:#f3d797; font-size:.8rem; font-weight:700; letter-spacing:.12em; }
+  .dl h1 { margin:8px 0; font-size:clamp(1.55rem,4vw,2.25rem); line-height:1.3; }
+  .dl .hero p { color:#e1eee7; max-width:56%; margin:0 0 22px; }
+  .dl .get { background:#ffe1a3; display:inline-flex; align-items:center; padding:13px 20px;
+    border-radius:9px; text-decoration:none; gap:12px; font-weight:700; color:#163c32; }
+  .dl .get:hover { background:#fff0ca; }
+  .dl .file { font:13px/1.6 monospace; color:#d6e9df; margin-top:9px; }
+  .dl .guide { display:grid; grid-template-columns:1.55fr 1fr; gap:20px; margin:20px 0; }
+  .dl h2 { font-size:1.18rem; }
+  .dl ol { padding:0; margin:0; list-style:none; counter-reset:step; }
+  .dl li { padding-left:42px; position:relative; counter-increment:step; }
+  .dl li + li { margin-top:20px; }
+  .dl li::before { content:counter(step); position:absolute; left:0; top:0; border-radius:50%;
+    width:29px; line-height:29px; text-align:center; font-weight:700; background:#e6f2ea; color:#235d43; }
+  .dl p { color:#514e47; font-size:.96rem; margin:5px 0 0; line-height:1.65; }
+  .dl summary { cursor:pointer; color:#235d43; font-weight:600; }
+  .dl details { padding:13px 0; border-top:1px solid var(--line); }
+  .dl details:last-child { padding-bottom:0; }
+  .dl .hash { display:block; margin-top:10px; overflow-wrap:anywhere; user-select:all; }
+  @media(max-width:740px) {
+    .bar { gap:0 12px; }
+    .bar .who { padding:10px 0; }
+    .bar nav { order:3; width:100%; padding-bottom:6px; }
+    .bar nav a { padding:5px 7px; font-size:.86rem; }
+    .bar nav .sep { display:none; }
+    .dl .guide { grid-template-columns:1fr; }
+    .dl .hero p { max-width:none; }
+    .hero svg { opacity:.15; width:85%; }
+    .dl .get { font-size:.94rem; padding:12px 14px; }
+    .dl section { padding:16px; }
+  }
+</style>
+{% endblock %}
+{% block body %}
+<div class="dl">
+  <div class="hero">
+    <svg viewBox="0 0 460 275" aria-hidden="true">
+      <circle cx="325" cy="109" r="70" fill="#f7d899"/>
+      <path fill="#457862" d="M0 236L135 151 194 176 264 120 331 167 408 91 460 123V275H0Z"/>
+      <path fill="#2d614e" d="M0 260L182 189 247 215 411 150 460 164V275H0Z"/>
+      <path fill="#10372f" d="M0 275Q105 206 235 224L235 179H228L248 139 268 179H261V193H287V150H277L301 92 325 150H316V180H348V164H341L361 126 381 164H375V201Q430 194 460 163V275Z"/>
+      <path fill="#f8df9f" d="M298 156h6v13h-6zM246 184h4v9h-4zM359 170h5v10h-5z"/>
+      <path fill="none" stroke="#e7c98c" stroke-width="2" d="M147 84q8-3 15 5q4-9 13-10M186 60q7-2 12 4q4-7 11-8"/>
+    </svg>
+    <div class="edition">HOME RO &nbsp; / &nbsp; PRE-RENEWAL &nbsp; · &nbsp; v56</div>
+    <h1>ดาวน์โหลดเกมสำหรับ Windows</h1>
+    <p>เครื่องใหม่ใช้ไฟล์เดียว มีตัวเกม โปรแกรมตั้งค่าภาพ และตัวอัปเดตครบแล้ว</p>
+    <a class="get" href="http://192.168.47.123/homero/download/HomeRO-Client-v56.zip">ดาวน์โหลดชุดเต็ม <span>↓ 4.94 GB</span></a>
+    <div class="file">HomeRO-Client-v56.zip</div>
+  </div>
+  <div class="guide">
+    <section>
+      <h2>วิธีติดตั้งและเข้าเกมครั้งแรก</h2>
+      <ol>
+        <li><b>ต่อ Wi-Fi หรือสาย LAN ที่บ้าน</b>
+          <p>แนะนำให้มีพื้นที่ว่าง 12 GB สำหรับไฟล์ ZIP และโฟลเดอร์เกม แล้วกดดาวน์โหลดด้านบน</p></li>
+        <li><b>แตกไฟล์ลงในโฟลเดอร์เกม</b>
+          <p>เปิด Downloads คลิกขวาที่ ZIP เลือก <strong>Extract All… (แยกทั้งหมด)</strong> ใส่ <code>C:\Games\HomeRO</code> แล้วกด Extract หลีกเลี่ยง Program Files และอย่าเปิดเกมจากใน ZIP</p>
+          <p>เมื่อเสร็จแล้วจะเห็น <code>rpatchur.exe</code> กับ <code>DATA.INI</code> ในโฟลเดอร์เดียวกัน</p></li>
+        <li><b>ตั้งค่าภาพ</b>
+          <p>เปิด <code>opensetup.exe</code> เลือกการ์ดจอและความละเอียดที่จอรองรับ แนะนำโหมดหน้าต่างสำหรับครั้งแรก แล้วกด OK เพื่อบันทึก</p></li>
+        <li><b>เตรียม ID เกม</b>
+          <p>ถ้ายังไม่มีบัญชี ให้<a href="/register">สร้าง ID ที่นี่</a> ถ้ามีแล้วใช้ ID และรหัสผ่านเดิมได้เลย</p></li>
+        <li><b>เปิดเกมผ่าน rpatchur.exe ทุกครั้ง</b>
+          <p>รอให้อัปเดตเสร็จ กด <strong>Start</strong> แล้วเข้าสู่ระบบด้วย ID เกม เลือกเซิร์ฟเวอร์ HomeRO และสร้างหรือเลือกตัวละคร</p></li>
+      </ol>
+    </section>
+    <aside>
+      <section>
+        <h2>ถ้าดาวน์โหลดผ่านเว็บช้า</h2>
+        <p>ถ้ามีสิทธิ์เข้าถึง NAS ให้กด <b>Win + E</b> แล้ววางที่อยู่นี้ในแถบที่อยู่ของ File Explorer และกด Enter</p>
+        <code class="hash">\\192.168.47.123\tf-public</code>
+        <p>คัดลอก <b>HomeRO-Client-v56.zip</b> มาที่ Downloads แล้วทำต่อจากข้อ 2 ได้เลย</p>
+      </section>
+      <section>
+        <h2>การอัปเดตครั้งต่อไป</h2>
+        <p>ปิดเกมทุกจอก่อนเปิด <code>rpatchur.exe</code> โปรแกรมจะดาวน์โหลดแพตช์ใหม่ให้เอง สร้างทางลัดของไฟล์นี้ไว้บนเดสก์ท็อปได้เลย</p>
+      </section>
+      <section>
+        <h2>ถ้าติดตั้งไม่สำเร็จ</h2>
+        <details><summary>ดาวน์โหลดไม่ครบหรือแตก ZIP ไม่ได้</summary>
+          <p>ตรวจพื้นที่ว่างและขนาดไฟล์ที่โหลดครบ 4,941,055,520 ไบต์ ถ้าดาวน์โหลดค้างให้กด Resume ในเบราว์เซอร์ ใช้ไดรฟ์ NTFS หรือ exFAT เพราะไฟล์ใหญ่กว่า 4 GB</p></details>
+        <details><summary>ปุ่ม Start ไม่ทำงาน</summary>
+          <p>ตรวจว่าเชื่อมต่อเครือข่ายบ้าน ลองเปิด<a href="http://192.168.47.123/homero/index.html" target="_blank" rel="noopener">หน้าแพตช์บน NAS</a> ถ้าเห็นหน้า Home RO ให้ปิดแท็บแล้วเปิด rpatchur.exe จากโฟลเดอร์เกมอีกครั้ง ปุ่ม Start ใช้ได้ในโปรแกรมเท่านั้น</p></details>
+        <details><summary>เกมแจ้งว่าเวอร์ชันเก่า</summary>
+          <p>ปิดเกมและเปิด rpatchur.exe จากโฟลเดอร์ที่เพิ่งแตกไฟล์ รอให้ขึ้นว่าพร้อมเข้าเกม หากยังพบปัญหาให้ส่งภาพข้อความผิดพลาดให้ผู้ดูแลโดยปิดบังข้อมูลบัญชี</p></details>
+        <details><summary>Windows แจ้งว่าไฟล์ DLL หาย</summary>
+          <p>ลองแตก ZIP ใหม่ให้ครบก่อน หากยังแจ้งว่าขาด MSVCP140.dll หรือ VCRUNTIME140.dll ให้ติดตั้ง <a href="https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170">Visual C++ v14 จาก Microsoft</a> เลือก <b>x86</b> ตามตัวเกม 32 บิต แม้ใช้ Windows 64 บิต</p>
+          <p>ถ้าขาด D3DX9 ให้ใช้ <a href="https://www.microsoft.com/en-us/download/details.aspx?id=8109">DirectX June 2010 ของ Microsoft</a> แตกไฟล์ไปโฟลเดอร์ชั่วคราวแล้วเปิด DXSETUP.exe</p></details>
+        <details><summary>ตรวจสอบไฟล์ด้วย SHA256</summary>
+          <p>เปิด PowerShell ในโฟลเดอร์ที่เก็บ ZIP แล้วใช้คำสั่ง</p>
+          <code class="hash">Get-FileHash .\HomeRO-Client-v56.zip -Algorithm SHA256</code>
+          <p>เทียบค่า Hash กับรหัสด้านล่าง ตัวพิมพ์เล็กและใหญ่ใช้แทนกันได้</p>
+          <code class="hash">114a3beaf1b6023a95686686cc284b77f46873e47a360f95a58e3c3a306be784</code></details>
+      </section>
+    </aside>
+  </div>
+</div>
+{% endblock %}

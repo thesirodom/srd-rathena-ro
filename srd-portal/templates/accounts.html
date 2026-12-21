@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}ID ทั้งหมด{% endblock %}
+{% block body %}
+<h1>ID ทั้งหมด</h1>
+<p class="sub">{{ accounts|length }} ID · ไม่รวม account ที่เซิร์ฟเวอร์ใช้คุยกันเอง</p>
+
+<section>
+  <div class="scroll">
+  <table>
+    <tr>
+      <th class="num">Account</th><th>ID</th><th>เพศ</th><th>สิทธิ์</th><th class="num">ตัวละคร</th>
+      <th>สถานะ</th><th class="num">login (ครั้ง)</th><th>login ล่าสุด</th><th>IP ล่าสุด</th>
+    </tr>
+    {% for a in accounts %}
+    <tr>
+      <td class="num muted">{{ a.account_id }}</td>
+      <td><b>{{ a.userid }}</b>{% if a.online %} <span class="badge on">ออนไลน์</span>{% endif %}</td>
+      <td>{{ 'ชาย' if a.sex == 'M' else 'หญิง' }}</td>
+      <td>{% if a.group.is_gm %}<span class="badge gm">GM · {{ a.group.name }}</span>{% else %}<span class="badge">{{ a.group.name }}</span>{% endif %}
+        <span class="muted">({{ a.group.id }})</span></td>
+      <td class="num">{{ a.chars }}</td>
+      <td>{% if a.status == 'ปกติ' %}<span class="muted">ปกติ</span>{% else %}<span class="badge bad">{{ a.status }}</span>{% endif %}</td>
+      <td class="num">{{ a.logincount }}</td>
+      <td class="muted nowrap">{{ a.lastlogin.strftime('%d/%m/%Y %H:%M') if a.lastlogin else 'ยังไม่เคย' }}</td>
+      <td class="muted">{{ a.last_ip or '-' }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="9" class="empty">ยังไม่มี ID · <a href="/register">สร้าง ID</a></td></tr>
+    {% endfor %}
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>ระดับสิทธิ์</h2>
+  <table>
+    <tr><th class="num">Group</th><th>ชื่อ</th><th>ใช้คำสั่ง GM ได้</th></tr>
+    <tr><td class="num">0</td><td>Player</td><td class="muted">ไม่ได้</td></tr>
+    <tr><td class="num">1</td><td>Super Player</td><td class="muted">ไม่ได้ (ใช้คำสั่งพื้นฐานบางตัว)</td></tr>
+    <tr><td class="num">2</td><td>Support</td><td>ได้บางส่วน</td></tr>
+    <tr><td class="num">10</td><td>Law Enforcement</td><td>ได้ เช่น kick, ban</td></tr>
+    <tr><td class="num">99</td><td>Admin</td><td>ได้ทั้งหมด</td></tr>
+  </table>
+  <p class="hint">เปลี่ยนสิทธิ์ได้ที่เมนู <a href="/server">เซิร์ฟเวอร์</a> หัวข้อ "งานดูแลระบบ"</p>
+</section>
+{% endblock %}

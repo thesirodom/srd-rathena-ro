@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}จัดการ Rate{% endblock %}
+{% macro field(k) -%}
+  {%- if k -%}
+  {%- set s = state[k] -%}
+  {%- set v = form.get(k, '') if form else (s.override or '') -%}
+  <input name="{{ k }}" value="{{ v }}" inputmode="numeric" pattern="\d*"
+         placeholder="{{ s.default or '' }}" title="{{ k }} ({{ limits[k][0] }}–{{ limits[k][1] }})"
+         class="{{ 'set' if v != '' }}">
+  <div class="dflt">ใช้อยู่ {{ s.x if k.startswith('item_rate') or k.endswith('_rate') else (s.effective or '-') }}</div>
+  {%- else -%}<span class="muted">-</span>{%- endif -%}
+{%- endmacro %}
+{% block body %}
+<h1>จัดการ Rate</h1>
+<p class="sub">ค่าเป็นเปอร์เซ็นต์: <code>100</code> = x1, <code>200</code> = x2, <code>1000</code> = x10.
+  ช่องว่าง = ใช้ค่า default จาก <code>conf/battle</code>. บันทึกแล้วต้อง restart map-server หรือพิมพ์
+  <code>@reloadbattleconf</code> ในเกมจึงจะมีผล</p>
+
+{% if errors %}<div class="msg err">{% for e in errors %}{{ e }}<br>{% endfor %}</div>{% endif %}
+{% if saved == '1' %}<div class="msg ok">บันทึกลง <code>{{ import_path }}</code> แล้ว (สำรองไฟล์เดิมไว้ใน <code>battle_conf.backup/</code>)</div>{% endif %}
+{% if saved == '0' %}<div class="msg ok">ไม่มีค่าที่เปลี่ยน</div>{% endif %}
+{% if restarted %}<div class="msg ok">restart map-server แล้ว rate ใหม่มีผลแล้ว</div>{% endif %}
+{% if pending %}<div class="msg err">ไฟล์ rate ถูกแก้หลังจาก map-server เริ่มทำงาน ({{ map_started }}) ค่าใหม่ยังไม่มีผล</div>{% endif %}
+
+<form method="post" action="/admin/rates" class="rates" autocomplete="off">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <section>
+    <h2>EXP</h2>
+    <table>
+      <tr><th>รายการ</th><th>ค่า</th><th>ตัวแปร</th></tr>
+      {% for k, label in exp_fields %}
+      <tr><td>{{ label }}</td><td>{{ field(k) }}</td><td class="muted"><code>{{ k }}</code></td></tr>
+      {% endfor %}
+    </table>
+  </section>
+
+  <section>
+    <h2>Drop</h2>
+    <div class="scroll">
+    <table>
+      <tr><th>ประเภท</th><th>มอนทั่วไป</th><th>บอส</th><th>MVP</th>
+          <th>โอกาสต่ำสุด</th><th>โอกาสสูงสุด</th></tr>
+      {% for label, rate, boss, mvp, lo, hi in drop_rows %}
+      <tr><td>{{ label }}</td><td>{{ field(rate) }}</td><td>{{ field(boss) }}</td>
+          <td>{{ field(mvp) }}</td><td>{{ field(lo) }}</td><td>{{ field(hi) }}</td></tr>
+      {% endfor %}
+    </table>
+    </div>
+    <p class="hint">โอกาสต่ำสุด/สูงสุด คือเพดานโอกาส drop หลังคูณ rate (หน่วย 1/10000: 10000 = 100%)</p>
+    <button type="submit" style="max-width:240px">บันทึก</button>
+  </section>
+</form>
+
+<section class="form" style="margin-top:20px">
+  <h2>Restart map-server</h2>
+  <p>ทำให้ค่าใหม่มีผลทันที ผู้เล่นที่ออนไลน์อยู่ <b>{{ online }} คน</b> จะหลุดออกจากเกมและต้อง login ใหม่
+     (ใช้เวลาประมาณ 10–30 วินาที)</p>
+  <p class="muted">ทางเลือกที่ไม่ทำให้ใครหลุด: GM พิมพ์ <code>@reloadbattleconf</code> ในเกม</p>
+  <form method="post" action="/admin/restart-map">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="check"><input type="checkbox" name="confirm" value="yes" required>
+      เข้าใจแล้วว่าผู้เล่นทุกคนจะหลุด</label>
+    <button type="submit" class="secondary">Restart map-server</button>
+  </form>
+</section>
+{% endblock %}

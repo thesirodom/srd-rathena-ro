@@ -14,7 +14,7 @@
 
 //= Morocc Pyramid ===========================================
 moc_pryd01,10,195,0	warp	mocp01	5,2,moc_pryd02,10,192
-moc_pryd01,195,9,0	warp	mocp001	2,5,moc_ruins,60,161
+moc_pryd01,195,9,0	warp	mocp001	2,5,morocc,156,93
 moc_pryd01,90,109,0	warp	mocp02	1,2,moc_prydb1,100,185
 moc_pryd02,10,195,0	warp	mocp01-1	5,2,moc_pryd01,10,192
 moc_pryd02,100,99,0	warp	mocp03	3,2,moc_pryd03,100,92
