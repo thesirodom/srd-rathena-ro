@@ -322,6 +322,15 @@ def server_settings():
         mode = "Pre-renewal" if "-DPRERE" in cfg else "Renewal"
     except OSError:
         pass
+    # Local build overrides, set in the source instead of through ./configure.
+    try:
+        custom = (RATHENA_DIR / "src" / "custom" / "defines_pre.hpp").read_text()
+        if m := re.search(r"^\s*#define\s+PACKETVER\s+(\d+)", custom, re.M):
+            packetver = m.group(1)
+        if re.search(r"^\s*#define\s+PRERE\b", custom, re.M):
+            mode = "Pre-renewal"
+    except OSError:
+        pass
     return {"rates": rate_rows, "start_point": char.get("start_point_pre"),
             "packetver": packetver, "mode": mode}
 
