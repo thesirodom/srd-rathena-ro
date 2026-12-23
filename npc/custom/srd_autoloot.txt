@@ -1,0 +1,74 @@
+//===== rAthena Script =======================================
+//= Per-player autoloot, configured from srd-portal
+//===== Description: =========================================
+//= Reads the `srd_autoloot` table (one row per account, written
+//= by the portal page /admin/autoloot) and applies it on login.
+//= Changes made while a player is online are picked up within
+//= 10 seconds. Accounts without a row are left alone.
+//===== Additional Comments: =================================
+//= The table definition is repeated in srd-portal/app.py, so
+//= either side can start first. Keep the two in step.
+//= Item types are passed to @autoloottype as numbers: it reads
+//= every type *name* as "healing".
+//============================================================
+
+-	script	srd_autoloot	-1,{
+OnInit:
+	query_sql("CREATE TABLE IF NOT EXISTS `srd_autoloot` ("
+		+ "`account_id` INT UNSIGNED NOT NULL PRIMARY KEY, "
+		+ "`rate` SMALLINT UNSIGNED NOT NULL DEFAULT 0, "
+		+ "`types` VARCHAR(40) NOT NULL DEFAULT '', "
+		+ "`items` VARCHAR(120) NOT NULL DEFAULT '', "
+		+ "`rev` INT UNSIGNED NOT NULL DEFAULT 1, "
+		+ "`applied_rev` INT UNSIGNED NOT NULL DEFAULT 0, "
+		+ "`updated_by` VARCHAR(23) NOT NULL DEFAULT '', "
+		+ "`updated_at` DATETIME NOT NULL)");
+	initnpctimer;
+	end;
+
+OnTimer10000:
+	stopnpctimer;
+	.@n = query_sql("SELECT DISTINCT a.`account_id` FROM `srd_autoloot` a "
+		+ "JOIN `char` c ON c.`account_id` = a.`account_id` AND c.`online` = 1 "
+		+ "WHERE a.`applied_rev` <> a.`rev`", .@aid);
+	for (.@i = 0; .@i < .@n; .@i++) {
+		// false: skip players busy with an NPC; they stay pending for the next round.
+		if (attachrid(.@aid[.@i], false)) {
+			callsub L_Apply, 1;
+			detachrid;
+		}
+	}
+	initnpctimer;
+	end;
+
+OnPCLoginEvent:
+	callsub L_Apply, 0;
+	end;
+
+// getarg(0): 1 = clear the lists first (player was already in game)
+L_Apply:
+	.@account = getcharid(3);
+	if (query_sql("SELECT `rate`, `types`, `items`, `rev` FROM `srd_autoloot` WHERE `account_id` = "
+		+ .@account, .@rate, .@types$, .@items$, .@rev) < 1)
+		return;
+
+	autoloot(.@rate);
+	if (getarg(0)) {
+		atcommand "@autoloottype reset";
+		atcommand "@alootid reset";
+	}
+	if (.@types$ != "") {
+		explode(.@type$, .@types$, ",");
+		for (.@j = 0; .@j < getarraysize(.@type$); .@j++)
+			atcommand "@autoloottype +" + .@type$[.@j];
+	}
+	if (.@items$ != "") {
+		explode(.@item$, .@items$, ",");
+		for (.@j = 0; .@j < getarraysize(.@item$); .@j++)
+			atcommand "@alootid +" + .@item$[.@j];
+	}
+	// Only the revision that was read: a save made meanwhile stays pending.
+	query_sql("UPDATE `srd_autoloot` SET `applied_rev` = " + .@rev
+		+ " WHERE `account_id` = " + .@account);
+	return;
+}

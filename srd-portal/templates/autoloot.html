@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Autoloot{% endblock %}
+{% block body %}
+<h1>Autoloot รายผู้เล่น</h1>
+<p class="sub">ตั้งค่าแยกตาม ID มีผลกับทุกตัวละครใน ID นั้น คนที่ออนไลน์อยู่จะได้ค่าใหม่ภายในประมาณ 10 วินาที ไม่ต้อง restart</p>
+
+{% for r in rows if saved == r.account_id|string %}
+<div class="msg ok">บันทึกค่าของ <b>{{ r.userid }}</b> แล้ว</div>
+{% endfor %}
+
+<section>
+  <div class="scroll">
+  <table>
+    <tr><th>ID</th><th>ตัวละคร</th><th>เก็บอัตโนมัติ</th><th>สถานะ</th><th>แก้ล่าสุด</th><th></th></tr>
+    {% for r in rows %}
+    <tr>
+      <td><b>{{ r.userid }}</b>{% if r.online %} <span class="badge on">ออนไลน์</span>{% endif %}</td>
+      <td class="muted">{{ r.chars or '-' }}</td>
+      <td>
+        {% if not (r.rate or r.type_ids or r.item_ids) %}<span class="muted">ปิด</span>{% endif %}
+        {% if r.rate == 10000 %}<div>ทุกอย่าง</div>{% elif r.rate %}<div>Drop rate ไม่เกิน {{ r.percent }}%</div>{% endif %}
+        {% if r.type_labels %}<div>ประเภท: {{ r.type_labels|join(', ') }}</div>{% endif %}
+        {% if r.item_labels %}<div>ไอเทม: {{ r.item_labels|join(', ') }}</div>{% endif %}
+      </td>
+      <td class="nowrap">{% if not r.configured %}<span class="muted">ยังไม่เคยตั้ง</span>
+        {% elif not r.pending %}<span class="badge on">ใช้ค่านี้แล้ว</span>
+        {% elif r.online %}<span class="badge gm">รอเกมรับค่า</span>
+        {% else %}<span class="badge">มีผลเมื่อ login</span>{% endif %}</td>
+      <td class="muted nowrap">{% if r.updated_at %}{{ r.updated_at.strftime('%d/%m/%Y %H:%M') }} · {{ r.updated_by }}{% else %}-{% endif %}</td>
+      <td><a href="/admin/autoloot/{{ r.account_id }}">แก้ไข</a></td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="empty">ยังไม่มี ID</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+  <p class="hint">ถ้าค้างที่ "รอเกมรับค่า" แปลว่า map-server ยังไม่ได้โหลด <code>npc/custom/srd_autoloot.txt</code></p>
+</section>
+{% endblock %}

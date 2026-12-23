@@ -1,5 +1,5 @@
 """HomeRO portal: server monitor, account and character lists, sign-up, password change,
-and a GM-only rate editor.
+and GM-only editors for rates and per-player autoloot.
 
 Runs on the home LAN next to rAthena, reads and writes its database, and reads its
 config files and systemd state. Configuration comes from environment variables
@@ -19,7 +19,7 @@ import threading
 import time
 from collections import defaultdict, deque
 from datetime import datetime, timedelta
-from functools import wraps
+from functools import lru_cache, wraps
 from pathlib import Path
 
 import pymysql
@@ -742,6 +742,131 @@ def restart_map():
         log.error("restart rathena-map failed: %s", r.stderr.strip())
         return rates_page(errors=["restart ไม่สำเร็จ ดู log: journalctl -u srd-portal"]), 500
     return redirect("/admin/rates?restarted=1")
+
+
+# ---------- per-player autoloot ----------
+
+# npc/custom/srd_autoloot.txt reads this table and applies it in game. The definition
+# is repeated there so either side can start first; keep the two in step.
+AUTOLOOT_TABLE = """CREATE TABLE IF NOT EXISTS `srd_autoloot` (
+    `account_id` INT UNSIGNED NOT NULL PRIMARY KEY,
+    `rate` SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+    `types` VARCHAR(40) NOT NULL DEFAULT '',
+    `items` VARCHAR(120) NOT NULL DEFAULT '',
+    `rev` INT UNSIGNED NOT NULL DEFAULT 1,
+    `applied_rev` INT UNSIGNED NOT NULL DEFAULT 0,
+    `updated_by` VARCHAR(23) NOT NULL DEFAULT '',
+    `updated_at` DATETIME NOT NULL)"""
+
+# Numbers accepted by @autoloottype (enum item_types).
+LOOT_TYPES = [(0, "ยา"), (2, "ของใช้"), (3, "ของทั่วไป (Etc)"), (4, "เกราะ/เครื่องประดับ"),
+              (5, "อาวุธ"), (6, "การ์ด"), (7, "ไข่สัตว์เลี้ยง"), (8, "อุปกรณ์สัตว์เลี้ยง"),
+              (10, "ลูกธนู/กระสุน")]
+LOOT_ITEMS_MAX = 10  # AUTOLOOTITEM_SIZE in src/config/core.hpp
+
+
+@lru_cache(maxsize=1)
+def item_names():
+    """Item id -> name from the item DB of the mode the server is built for."""
+    mode = "pre-re" if server_settings()["mode"] == "Pre-renewal" else "re"
+    files = sorted((RATHENA_DIR / "db" / mode).glob("item_db_*.yml"))
+    files.append(RATHENA_DIR / "db" / "import" / "item_db.yml")
+    names = {}
+    for f in files:
+        try:
+            text = f.read_text(errors="replace")
+        except OSError:
+            continue
+        for m in re.finditer(r"^  - Id: (\d+)[^\n]*\n((?:    [^\n]*\n?)*)", text, re.M):
+            name = re.search(r"^    Name: (.+)$", m.group(2), re.M)
+            if name:
+                names[int(m.group(1))] = name.group(1).strip().strip("\"'")
+    return names
+
+
+def autoloot_rows(account_id=None):
+    query(AUTOLOOT_TABLE)
+    sql = ("SELECT l.account_id, l.userid, a.rate, a.types, a.items, a.rev, a.applied_rev, "
+           "a.updated_by, a.updated_at, "
+           "(SELECT GROUP_CONCAT(c.name ORDER BY c.char_num SEPARATOR ', ') FROM `char` c "
+           " WHERE c.account_id = l.account_id) AS chars, "
+           "EXISTS (SELECT 1 FROM `char` c WHERE c.account_id = l.account_id AND c.online = 1) "
+           "AS online "
+           "FROM login l LEFT JOIN srd_autoloot a ON a.account_id = l.account_id "
+           "WHERE l.account_id >= %s AND l.sex <> 'S'")
+    args = [FIRST_PLAYER_ID]
+    if account_id is not None:
+        sql += " AND l.account_id = %s"
+        args.append(account_id)
+    rows = query(sql + " ORDER BY l.account_id", args)
+    type_names, names = dict(LOOT_TYPES), item_names()
+    for r in rows:
+        r["configured"] = r["rate"] is not None
+        r["type_ids"] = [int(t) for t in (r["types"] or "").split(",") if t]
+        r["item_ids"] = [int(i) for i in (r["items"] or "").split(",") if i]
+        r["type_labels"] = [type_names.get(t, str(t)) for t in r["type_ids"]]
+        r["item_labels"] = [f"{names.get(i, '?')} ({i})" for i in r["item_ids"]]
+        r["percent"] = f"{(r['rate'] or 0) / 100:g}"
+        r["pending"] = r["configured"] and r["rev"] != r["applied_rev"]
+    return rows
+
+
+def parse_autoloot_form(form):
+    """Return (rate, types, items, errors); rate is in 1/100 percent, as in the game."""
+    errors, rate = [], 0
+    raw = form.get("percent", "").strip() or "0"
+    if re.fullmatch(r"[0-9]{1,3}(\.[0-9]{1,2})?", raw) and float(raw) <= 100:
+        rate = round(float(raw) * 100)
+    else:
+        errors.append("Drop rate ต้องเป็นตัวเลข 0–100 ทศนิยมไม่เกิน 2 ตำแหน่ง")
+    chosen = set(form.getlist("types"))
+    types = [t for t, _ in LOOT_TYPES if str(t) in chosen]
+    items, names = [], item_names()
+    for tok in re.split(r"[\s,]+", form.get("items", "").strip()):
+        if not tok:
+            continue
+        if not re.fullmatch(r"[0-9]{1,10}", tok) or int(tok) not in names:
+            errors.append(f"ไม่พบไอเทม ID {tok[:20]}")
+        elif int(tok) not in items:
+            items.append(int(tok))
+    if len(items) > LOOT_ITEMS_MAX:
+        errors.append(f"ระบุไอเทมได้ไม่เกิน {LOOT_ITEMS_MAX} ชนิด")
+    return rate, types, items, errors
+
+
+@app.get("/admin/autoloot")
+@admin_required
+def autoloot_list():
+    return render("autoloot.html", rows=autoloot_rows(), saved=request.args.get("saved"))
+
+
+@app.route("/admin/autoloot/<int:account_id>", methods=["GET", "POST"])
+@admin_required
+def autoloot_edit(account_id):
+    rows = autoloot_rows(account_id)
+    if not rows:
+        abort(404, "ไม่พบ ID นี้")
+    p = rows[0]
+
+    def page(**kw):
+        return render("autoloot_edit.html", p=p, loot_types=LOOT_TYPES,
+                      items_max=LOOT_ITEMS_MAX, **kw)
+
+    if request.method == "GET":
+        return page()
+    rate, types, items, errors = parse_autoloot_form(request.form)
+    if errors:
+        return page(errors=errors, form=request.form), 400
+    who = g.admin["userid"]
+    # rev goes up on every save; the game script copies it to applied_rev once applied.
+    query("INSERT INTO srd_autoloot (account_id, rate, types, items, updated_by, updated_at) "
+          "VALUES (%s, %s, %s, %s, %s, NOW()) ON DUPLICATE KEY UPDATE rate = VALUES(rate), "
+          "types = VALUES(types), items = VALUES(items), rev = rev + 1, "
+          "updated_by = VALUES(updated_by), updated_at = VALUES(updated_at)",
+          (account_id, rate, ",".join(map(str, types)), ",".join(map(str, items)), who))
+    log.info("autoloot of %s changed by %s: rate=%s types=%s items=%s",
+             p["userid"], who, rate, types, items)
+    return redirect(f"/admin/autoloot?saved={account_id}")
 
 
 if __name__ == "__main__":

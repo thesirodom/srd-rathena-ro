@@ -66,9 +66,11 @@
   .msg { padding:10px 12px; border-radius:6px; margin-bottom:12px; font-size:.92rem; }
   .msg.err { background:var(--err-soft); color:var(--err); }
   .msg.ok { background:var(--accent-soft); color:var(--accent); }
-  .who { margin-left:auto; display:flex; align-items:center; gap:10px; font-size:.9rem; }
+  .who { margin:0 0 0 auto; display:flex; align-items:center; gap:10px; font-size:.9rem; }
   .who a { color:var(--muted); text-decoration:none; }
-  form.inline { display:inline; margin:0; }
+  .gmbar { border-top:1px solid var(--line); background:var(--gm-soft); }
+  .gmbar nav a { padding:9px 10px; }
+  .gmbar .badge.gm { background:var(--card); }
   button.link { margin:0; width:auto; padding:0; background:none; color:var(--muted);
                 font-weight:400; text-decoration:underline; }
   button.secondary { background:var(--err); }
@@ -94,21 +96,26 @@
       <span class="sep"></span>
       <a href="/register" class="{{ 'on' if active == 'register' }}">สร้าง ID</a>
       <a href="/password" class="{{ 'on' if active == 'change_password' }}">เปลี่ยนรหัสผ่าน</a>
-      <span class="sep"></span>
-      <a href="/admin/rates" class="{{ 'on' if active in ('rates', 'rates_save', 'restart_map') }}">จัดการ Rate (GM)</a>
     </nav>
-    <div class="who">
-      {% if admin_user %}
+    {% if not admin_user %}
+    <div class="who"><a href="/login" class="{{ 'on' if active == 'login' }}">GM login</a></div>
+    {% endif %}
+  </div>
+  {% if admin_user %}
+  <div class="gmbar">
+    <div class="bar">
       <span class="badge gm">GM: {{ admin_user }}</span>
-      <form method="post" action="/logout" class="inline">
+      <nav aria-label="เมนู GM">
+        <a href="/admin/rates" class="{{ 'on' if active in ('rates', 'rates_save', 'restart_map') }}">จัดการ Rate</a>
+        <a href="/admin/autoloot" class="{{ 'on' if active in ('autoloot_list', 'autoloot_edit') }}">Autoloot รายผู้เล่น</a>
+      </nav>
+      <form method="post" action="/logout" class="who">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button type="submit" class="link">ออกจากระบบ</button>
       </form>
-      {% else %}
-      <a href="/login" class="{{ 'on' if active == 'login' }}">GM login</a>
-      {% endif %}
     </div>
   </div>
+  {% endif %}
 </header>
 <main>
 {% block body %}{% endblock %}

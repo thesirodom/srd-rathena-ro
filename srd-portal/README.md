@@ -1,8 +1,8 @@
 # srd-portal
 
 Small web page for the HomeRO server: server monitor, create a game account, change its password,
-and (GM only) edit EXP/drop rates. It writes straight to rAthena's `login` table and
-`conf/import/battle_conf.txt`, and is meant for the home LAN only.
+and (GM only) edit EXP/drop rates and per-player autoloot. It writes straight to rAthena's `login`
+table, its own `srd_autoloot` table and `conf/import/battle_conf.txt`, and is meant for the home LAN only.
 
 - URL: `https://ragnarok.toughferret.com` (Cloudflare DNS `A` record to `192.168.47.131`, DNS only, so it works on the home LAN only)
 - Stack: Flask + PyMySQL, served by waitress on `127.0.0.1:8080`, behind nginx on port 443, run by systemd (`srd-portal.service`).
@@ -55,6 +55,17 @@ installs the systemd unit and the nginx site, and opens port 443 in ufw for `192
   in `conf/import/battle_conf.backup/`.
 - New rates apply after `@reloadbattleconf` in game, or the page's *Restart map-server* button
   (`sudo -n systemctl restart rathena-map`, disconnects everyone online).
+
+## Per-player autoloot
+
+- `/admin/autoloot` (GM only): for each account, a maximum drop rate, item types and up to 10 item IDs.
+  An item is picked up if it matches any of the three. All empty = off.
+- Settings are stored in `srd_autoloot` and apply to every character of the account.
+  `npc/custom/srd_autoloot.txt` applies them on login, and within 10 seconds for players already online.
+- First install: the map-server must load that script, either by a restart or, without
+  disconnecting anyone, `@loadnpc npc/custom/srd_autoloot.txt` in game.
+- Players do not need permission for `@autoloot`. If someone who has it (such as a GM) changes it in
+  game, that lasts until their next login or the next save here.
 
 ## Logs
 

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Autoloot · {{ p.userid }}{% endblock %}
+{% set chosen = form.getlist('types') if form else p.type_ids|map('string')|list %}
+{% block body %}
+<h1>Autoloot ของ {{ p.userid }}</h1>
+<p class="sub">ตัวละคร: {{ p.chars or 'ยังไม่มี' }} · ของที่ตรงกับข้อใดข้อหนึ่งจะเข้ากระเป๋าทันที ถ้าไม่ตั้งเลยคือปิด</p>
+
+<section class="form">
+  {% if errors %}<div class="msg err">{% for e in errors %}{{ e }}<br>{% endfor %}</div>{% endif %}
+  <form method="post" action="/admin/autoloot/{{ p.account_id }}" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label for="a-percent">Drop rate ไม่เกิน (%)</label>
+    <input id="a-percent" name="percent" inputmode="decimal"
+           value="{{ form.percent if form else p.percent }}">
+    <div class="hint">0 = ไม่ใช้เงื่อนไขนี้, 100 = เก็บทุกอย่าง, 5 = เฉพาะของที่ดรอป 5% หรือยากกว่า</div>
+
+    <h2 style="margin:22px 0 0">ประเภทไอเทม</h2>
+    {% for id, label in loot_types %}
+    <label class="check"><input type="checkbox" name="types" value="{{ id }}"
+      {{ 'checked' if id|string in chosen }}> {{ label }}</label>
+    {% endfor %}
+
+    <label for="a-items" style="margin-top:22px">ไอเทมเฉพาะ (Item ID)</label>
+    <input id="a-items" name="items" placeholder="เช่น 501, 909"
+           value="{{ form['items'] if form else p.item_ids|join(', ') }}">
+    <div class="hint">คั่นด้วยจุลภาค สูงสุด {{ items_max }} ชนิด{% if p.item_labels %} · ตอนนี้: {{ p.item_labels|join(', ') }}{% endif %}</div>
+
+    <button type="submit">บันทึก</button>
+  </form>
+  <p class="hint"><a href="/admin/autoloot">กลับไปรายชื่อ</a></p>
+</section>
+{% endblock %}
